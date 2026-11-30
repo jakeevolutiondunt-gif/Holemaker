@@ -15,6 +15,7 @@ public class Click : MonoBehaviour
     [SerializeField] private TextMeshProUGUI upgradeAcuracyBtnText;
     [SerializeField] private TextMeshProUGUI upgradeFireRateBtnText;
     [SerializeField] private TextMeshProUGUI upgradeDamageBtnText;
+    [SerializeField] private TextMeshProUGUI rebirthBtnText;
 
     [Header("Balance")]
     [SerializeField] private int money = 0;
@@ -27,6 +28,8 @@ public class Click : MonoBehaviour
     [SerializeField] private float chanceStep = 0.008f;
     [SerializeField] private float fireRateStep = 0.02f;
     [SerializeField] private float flashDuration = 0.2f;
+    [SerializeField] private int rebirthCost = 10000;
+    [SerializeField] private int rebirth = 1;
     [SerializeField] private Renderer objRenderer;
     [SerializeField] private Color originalColor;
     private Coroutine flashRoutine;
@@ -102,9 +105,9 @@ public class Click : MonoBehaviour
         if (money >= upgradeDamageCost && _damageNow < _damageCap)
         {
             money -= upgradeDamageCost;
-            damage += 5;
+            damage += 5 * rebirth;
 
-            if (_damageNow < _damageCap) _fireRateNow++;
+            _damageNow++;
 
             upgradeDamageCost += 10;
 
@@ -148,7 +151,9 @@ public class Click : MonoBehaviour
     void UpdateUI()
     {
         moneyText.text = $"Доллары: {money}";
-        chanceText.text = $"Шанс попадания: {successHit}";
+        chanceText.text = $"Шанс попадания: {successHit:0.#}";
+        fireRateText.text = $"Скорострельность: {fireRate:0.#} сек";
+        damageText.text = $"Деньги за попадание: {damage}";
         if (successHit >= 1f) upgradeAcuracyBtnText.text = "Максимум";
         else upgradeAcuracyBtnText.text = $"увеличить шанс (-{upgradeAccuracyCost} долларов)";
 
@@ -157,6 +162,9 @@ public class Click : MonoBehaviour
 
         if (_damageNow == _damageCap) upgradeDamageBtnText.text = "Максимум";
         else upgradeDamageBtnText.text = $"увеличить урон (-{upgradeDamageCost} долларов)";
+
+        if (rebirth == 6) rebirthBtnText.text = "Максимум";
+        else rebirthBtnText.text = $"перерождение (-{rebirthCost} долларов)";
     }
     #endregion
     IEnumerator DoSomethingAfterDelay()
@@ -170,5 +178,15 @@ public class Click : MonoBehaviour
         yield return new WaitForSeconds(flashDuration);
         objRenderer.material.color = originalColor;
         flashRoutine = null;
+    }
+
+    public void BuyRebirth()
+    {
+        if (money >= rebirthCost)
+        {
+            money -= rebirthCost;
+            rebirthCost = rebirthCost * 10;
+            rebirth++;
+        }
     }
 }
