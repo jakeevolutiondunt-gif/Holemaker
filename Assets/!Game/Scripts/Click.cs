@@ -1,8 +1,9 @@
+using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using TMPro;
 using UnityEngine.SocialPlatforms.Impl;
-using System.Collections;
+using static UnityEngine.Rendering.DebugUI;
 
 public class Click : MonoBehaviour
 {
@@ -20,7 +21,7 @@ public class Click : MonoBehaviour
     [Header("Balance")]
     [SerializeField] private int money = 0;
     [SerializeField] [Range(0f, 1f)] private float successHit = 0.2f;
-    [SerializeField] private float fireRate = 2.001f;
+    [SerializeField] private float fireRate = 2f;
     [SerializeField] private int damage = 30;
     [SerializeField] private int upgradeAccuracyCost = 50;
     [SerializeField] private int upgradeFireRateCost = 30;
@@ -34,17 +35,15 @@ public class Click : MonoBehaviour
     [SerializeField] private Color originalColor;
     private Coroutine flashRoutine;
 
-    private int _fireRateCap = 100;
-    private int _fireRateNow = 0;
-
-    private int _damageCap = 100;
-    private int _damageNow = 0;
+    private int damageCap = 100;
+    private int damageNow = 0;
 
     private float nextFireTimer = 0;
 
     private bool shot = false;
 
     private Vector3 spawnPos = new Vector3(4.055f, 1.121f, -1.084f);
+    public float value;
 
     private void Start()
     {
@@ -75,7 +74,6 @@ public class Click : MonoBehaviour
                     return;
                 }
                 spawnedSparkle = Instantiate(sparkles, spawnPos, Quaternion.identity);
-                StartCoroutine(DoSomethingAfterDelay());
                 ExecutePlayerLogic(hit.collider.gameObject);
                 nextFireTimer = Time.time + fireRate;
                 shot = false;
@@ -102,12 +100,12 @@ public class Click : MonoBehaviour
 #region Damage
     public void BuyDamageUpgrade()
     {
-        if (money >= upgradeDamageCost && _damageNow < _damageCap)
+        if (money >= upgradeDamageCost && damageNow < damageCap)
         {
             money -= upgradeDamageCost;
             damage += 5 * rebirth;
 
-            _damageNow++;
+            damageNow++;
 
             upgradeDamageCost += 10;
 
@@ -118,7 +116,7 @@ public class Click : MonoBehaviour
 #region FireRate
     public void BuyFireRateUpgrade()
     {
-        if (money >= upgradeFireRateCost && _fireRateNow < _fireRateCap)
+        if (money >= upgradeFireRateCost)
         {
             money -= upgradeFireRateCost;
             fireRate -= fireRateStep;
@@ -152,7 +150,7 @@ public class Click : MonoBehaviour
     {
         moneyText.text = $"Доллары: {money}";
         chanceText.text = $"Шанс попадания: {successHit:0.#}";
-        fireRateText.text = $"Скорострельность: {fireRate:0.#} сек";
+        fireRateText.text = $"Скорострельность: {fireRate:0.###} сек";
         damageText.text = $"Деньги за попадание: {damage}";
         if (successHit >= 1f) upgradeAcuracyBtnText.text = "Максимум";
         else upgradeAcuracyBtnText.text = $"увеличить шанс (-{upgradeAccuracyCost} долларов)";
@@ -160,18 +158,14 @@ public class Click : MonoBehaviour
         if (fireRate == 0.001f) upgradeFireRateBtnText.text = "Максимум";
         else upgradeFireRateBtnText.text = $"увеличить скорострельность (-{upgradeFireRateCost} долларов)";
 
-        if (_damageNow == _damageCap) upgradeDamageBtnText.text = "Максимум";
+        if (damageNow == damageCap) upgradeDamageBtnText.text = "Максимум";
         else upgradeDamageBtnText.text = $"увеличить урон (-{upgradeDamageCost} долларов)";
 
         if (rebirth == 6) rebirthBtnText.text = "Максимум";
         else rebirthBtnText.text = $"перерождение (-{rebirthCost} долларов)";
     }
     #endregion
-    IEnumerator DoSomethingAfterDelay()
-    {
-        yield return new WaitForSeconds(0.1f);
-        Destroy(spawnedSparkle);
-    }
+
     private IEnumerator FlashCoroutine()
     {
         objRenderer.material.color = Color.red;
@@ -184,9 +178,17 @@ public class Click : MonoBehaviour
     {
         if (money >= rebirthCost)
         {
-            money -= rebirthCost;
+            money = 0;
             rebirthCost = rebirthCost * 10;
             rebirth++;
+            successHit = 0.2f;
+            fireRate = 2f;
+            damage = 30;
+            damageNow = 0;
+            upgradeAccuracyCost = 50;
+            upgradeFireRateCost = 30;
+            upgradeDamageCost = 10;
         }
+        UpdateUI();
     }
 }
