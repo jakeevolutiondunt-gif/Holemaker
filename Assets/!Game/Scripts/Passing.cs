@@ -31,11 +31,24 @@ public class Passing : MonoBehaviour
         menuCamera.Priority = inactivePriority;
         StartCoroutine(EnableGameplayAfterBlend());
     }
+    public void BackToMenu()
+    {
+        gameCanvas.SetActive(false);
+        gameplayCamera.Priority = inactivePriority;
+        menuCamera.Priority = activePriority;
+        StartCoroutine(EnableMenuAfterBlend());
+    }
 
     private IEnumerator EnableGameplayAfterBlend()
     {
         yield return new WaitForSeconds(blendDuration);
         playerMovement.enabled = true;
         gameCanvas.SetActive(true);
+    }
+    private IEnumerator EnableMenuAfterBlend()
+    {
+        yield return new WaitForSeconds(blendDuration);
+        playerMovement.enabled = false;
+        menuCanvas.SetActive(true);
     }
 }
